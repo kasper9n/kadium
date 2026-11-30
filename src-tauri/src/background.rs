@@ -316,6 +316,11 @@ async fn check_channel(options: &IntervalOptions, channel: &ChannelInfo) -> Resu
 			channelName: video.snippet.channelTitle,
 			unread: true,
 			archived: false,
+			shortsAspectRatio: video
+				.snippet
+				.thumbnails
+				.shortsAspectRatio
+				.map(|thumbnail| f64::from(thumbnail.width) / f64::from(thumbnail.height)),
 		});
 	}
 

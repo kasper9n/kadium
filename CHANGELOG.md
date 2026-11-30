@@ -1,5 +1,8 @@
 # Changelog
 
+## Next
+- Save videos' shortsAspectRatio
+
 ## 1.8.1 - 2025 Sep 20
 - Fix help menu not showing on macOS
 

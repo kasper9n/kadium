@@ -52,6 +52,7 @@ export function enableSampleData() {
 					thumbnailStandard: true,
 					title: 'Why Electric Planes are Inevitably Coming',
 					unread: true,
+					shortsAspectRatio: null,
 				})
 			}
 			return videos

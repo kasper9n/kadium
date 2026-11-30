@@ -143,20 +143,25 @@ pub mod videos {
 		pub channelTitle: String,
 	}
 	/// default, medium and high always exist:
-	/// default 120x90:   https://i.ytimg.com/vi/___ID___/default.jpg
-	/// medium 320x180:   https://i.ytimg.com/vi/___ID___/mqdefault.jpg
-	/// high 480x360:     https://i.ytimg.com/vi/___ID___/hqdefault.jpg
-	/// standard 640x480: https://i.ytimg.com/vi/___ID___/sddefault.jpg
-	/// maxres 1280x720:  https://i.ytimg.com/vi/___ID___/maxresdefault.jpg
+	/// default 120x90:        https://i.ytimg.com/vi/___ID___/default.jpg
+	/// medium 320x180:        https://i.ytimg.com/vi/___ID___/mqdefault.jpg
+	/// high 480x360:          https://i.ytimg.com/vi/___ID___/hqdefault.jpg
+	/// standard 640x480:      https://i.ytimg.com/vi/___ID___/sddefault.jpg
+	/// maxres 1280x720:       https://i.ytimg.com/vi/___ID___/maxresdefault.jpg
+	/// shortsAspectRatio ?x?: https://i.ytimg.com/vi/___ID___/sardefault.jpg
 	#[derive(Deserialize, Debug)]
+	#[allow(non_snake_case)]
 	pub struct Thumbnails {
 		pub standard: Option<Thumbnail>,
 		pub maxres: Option<Thumbnail>,
+		pub shortsAspectRatio: Option<Thumbnail>,
 	}
 	#[derive(Deserialize, Debug)]
 	pub struct Thumbnail {
 		#[allow(dead_code)]
 		pub url: String,
+		pub width: u32,
+		pub height: u32,
 	}
 }
 

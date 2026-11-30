@@ -84,6 +84,7 @@ pub struct Video {
 	pub channelName: String,
 	pub unread: bool,
 	pub archived: bool,
+	pub shortsAspectRatio: Option<f64>,
 }
 impl sqlx::FromRow<'_, SqliteRow> for Video {
 	fn from_row(row: &SqliteRow) -> sqlx::Result<Self> {
@@ -100,6 +101,7 @@ impl sqlx::FromRow<'_, SqliteRow> for Video {
 			channelName: row.try_get("channelName")?,
 			unread: row.try_get("unread")?,
 			archived: row.try_get("archived")?,
+			shortsAspectRatio: row.try_get("shortsAspectRatio")?,
 		})
 	}
 }

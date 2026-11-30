@@ -111,7 +111,7 @@ export type Video = { id: string; title: string; description: string; publishTim
 /**
  * SQLite does not support unsigned integers
  */
-durationMs: number; thumbnailStandard: boolean; thumbnailMaxres: boolean; channelId: string; channelName: string; unread: boolean; archived: boolean }
+durationMs: number; thumbnailStandard: boolean; thumbnailMaxres: boolean; channelId: string; channelName: string; unread: boolean; archived: boolean; shortsAspectRatio: number | null }
 
 /** tauri-specta globals **/
 
