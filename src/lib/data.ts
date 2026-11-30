@@ -41,7 +41,7 @@ export function enableSampleData() {
 			const videos: Video[] = []
 			for (let i = 0; i < 100; i++) {
 				videos.push({
-					archived: false,
+					archivedTimeMs: null,
 					channelId: 'UC9RM-iSvTu1uPJb8X5yp3EQ',
 					channelName: 'Wendover Productions ' + i,
 					description: '',

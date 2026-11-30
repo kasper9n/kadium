@@ -2,6 +2,7 @@
 
 ## Next
 - Save videos' shortsAspectRatio
+- Store archive timestamp
 
 ## 1.8.1 - 2025 Sep 20
 - Fix help menu not showing on macOS

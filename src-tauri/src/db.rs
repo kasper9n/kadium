@@ -6,6 +6,8 @@ use specta::Type;
 use sqlx::migrate::MigrateDatabase;
 use sqlx::sqlite::{SqliteConnectOptions, SqliteRow};
 use sqlx::{Row, Sqlite, SqlitePool};
+use std::convert::TryFrom;
+use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::command;
 
 pub async fn init(app_paths: &AppPaths) -> Result<SqlitePool, String> {
@@ -83,7 +85,8 @@ pub struct Video {
 	pub channelId: String,
 	pub channelName: String,
 	pub unread: bool,
-	pub archived: bool,
+	#[specta(type = Option<i32>)] // tauri bigint fix
+	pub archivedTimeMs: Option<i64>,
 	pub shortsAspectRatio: Option<f64>,
 }
 impl sqlx::FromRow<'_, SqliteRow> for Video {
@@ -100,7 +103,7 @@ impl sqlx::FromRow<'_, SqliteRow> for Video {
 			channelId: row.try_get("channelId")?,
 			channelName: row.try_get("channelName")?,
 			unread: row.try_get("unread")?,
-			archived: row.try_get("archived")?,
+			archivedTimeMs: row.try_get("archivedTimeMs")?,
 			shortsAspectRatio: row.try_get("shortsAspectRatio")?,
 		})
 	}
@@ -164,9 +167,9 @@ pub async fn get_videos(
 	}
 	if !options.show_all {
 		if options.show_archived {
-			wheres.push("archived = 1");
+			wheres.push("archivedTimeMs IS NOT NULL");
 		} else {
-			wheres.push("archived = 0");
+			wheres.push("archivedTimeMs IS NULL");
 		}
 	}
 	let after_publish_time_ms;
@@ -210,8 +213,8 @@ pub async fn get_videos(
 	Ok(videos)
 }
 
-async fn set_archived(pool: &SqlitePool, id: &str, value: bool) -> Result<(), String> {
-	let query = sqlx::query("UPDATE videos SET archived = ? WHERE id = ?")
+async fn set_archived(pool: &SqlitePool, id: &str, value: Option<i64>) -> Result<(), String> {
+	let query = sqlx::query("UPDATE videos SET archivedTimeMs = ? WHERE id = ?")
 		.bind(value)
 		.bind(id);
 	let rows_affected = match query.execute(pool).await {
@@ -228,7 +231,14 @@ async fn set_archived(pool: &SqlitePool, id: &str, value: bool) -> Result<(), St
 #[specta::specta]
 pub async fn archive(id: String, data: DataState<'_>) -> Result<(), String> {
 	let mut data = data.0.lock().await;
-	match set_archived(&data.db_pool, &id, true).await {
+	let now_ms = i64::try_from(
+		SystemTime::now()
+			.duration_since(UNIX_EPOCH)
+			.unwrap()
+			.as_millis(),
+	)
+	.unwrap();
+	match set_archived(&data.db_pool, &id, Some(now_ms)).await {
 		Ok(()) => (),
 		Err(e) => throw!("Error archiving video: {}", e),
 	}
@@ -240,7 +250,7 @@ pub async fn archive(id: String, data: DataState<'_>) -> Result<(), String> {
 #[specta::specta]
 pub async fn unarchive(id: String, data: DataState<'_>) -> Result<(), String> {
 	let mut data = data.0.lock().await;
-	match set_archived(&data.db_pool, &id, false).await {
+	match set_archived(&data.db_pool, &id, None).await {
 		Ok(()) => (),
 		Err(e) => throw!("Error unarchiving video: {}", e),
 	}

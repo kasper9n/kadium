@@ -347,7 +347,7 @@
 				<div
 					class="archive"
 					on:click={() => {
-						if (video.archived) unarchive(i)
+						if (video.archivedTimeMs !== null) unarchive(i)
 						else archive(i)
 					}}
 					on:dblclick|stopPropagation
@@ -358,7 +358,7 @@
 						width="24"
 						height="24"
 						viewBox="0 0 24 24"
-						class:archived={video.archived}
+						class:archived={video.archivedTimeMs !== null}
 					>
 						<path
 							class="frame"
